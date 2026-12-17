@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { inkTile, type InkId } from "@/components/press/press-art";
-import { at, onLeft, onRight, onTop, poly, type V3 } from "./iso";
+import { at, line, onLeft, onRight, onTop, poly, type V3 } from "./iso";
 import { BAGS, CARTONS, pose, SHOULDER, START } from "./pose";
 import { SceneClock } from "./scene-clock";
 
-const INK = "#141412";
+const INK = "#1f1f1c";
 const AMBER = "#f5a800";
 const SUN = "#ffd257";
 const GREEN = "#1c5a45";
@@ -17,15 +17,40 @@ const FIRST = pose(START);
 /** Ties a node to the clock and gives it its first-frame attributes. */
 const k = (key: string) => ({ "data-k": key, ...FIRST[key] });
 
-/** Box from its two far corners. Faces: t = top, l = left (+y), r = right (+x). */
+/**
+ * Box from its two far corners. Faces: t = top, l = left (+y), r = right (+x).
+ * Fills carry no stroke: faces share edges, and an edge stroked twice loses its
+ * antialiasing and looks jagged. One path draws each edge once.
+ */
 function Box({ a, b, t = W, l = W, r = W }: { a: V3; b: V3; t?: string; l?: string; r?: string }) {
   const [x0, y0, z0] = a;
   const [x1, y1, z1] = b;
+  const near: V3 = [x1, y1, z1];
   return (
     <>
-      <path d={poly([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1])} fill={l} />
-      <path d={poly([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1])} fill={r} />
-      <path d={poly([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1])} fill={t} />
+      <g stroke="none">
+        <path d={poly([x0, y1, z0], [x1, y1, z0], near, [x0, y1, z1])} fill={l} />
+        <path d={poly([x1, y0, z0], [x1, y1, z0], near, [x1, y0, z1])} fill={r} />
+        <path d={poly([x0, y0, z1], [x1, y0, z1], near, [x0, y1, z1])} fill={t} />
+      </g>
+      <path
+        d={
+          poly([x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y1, z1]) +
+          line([x0, y1, z1], near, [x1, y0, z1]) +
+          line(near, [x1, y1, z0])
+        }
+      />
+    </>
+  );
+}
+
+/** Tape over the top of a carton and down its right side. */
+function Tape({ x0, x1, y, z, w, drop, fill }: { x0: number; x1: number; y: number; z: number; w: number; drop: number; fill: string }) {
+  const [a, b] = [y - w / 2, y + w / 2];
+  return (
+    <>
+      <path d={poly([x0, a, z], [x1, a, z], [x1, a, z - drop], [x1, b, z - drop], [x1, b, z], [x0, b, z])} fill={fill} stroke="none" />
+      <path d={line([x0, a, z], [x1, a, z], [x1, a, z - drop], [x1, b, z - drop], [x1, b, z], [x0, b, z])} />
     </>
   );
 }
@@ -56,8 +81,10 @@ function Drum({ x, y, z, r, h, band, core = AMBER }: { x: number; y: number; z: 
   const wrap = (y0: number, y1: number) => `M${cx - rx} ${y0}V${y1}A${rx} ${ry} 0 0 0 ${cx + rx} ${y1}V${y0}A${rx} ${ry} 0 0 1 ${cx - rx} ${y0}Z`;
   return (
     <>
-      <path d={wrap(t, b)} fill={W} />
-      {band ? <path d={wrap(t + h * 0.3, t + h * 0.7)} fill={band} /> : null}
+      <path d={wrap(t, b)} fill={W} stroke="none" />
+      {band ? <path d={wrap(t + h * 0.3, t + h * 0.7)} fill={band} stroke="none" /> : null}
+      {band ? <path d={[0.3, 0.7].map((v) => `M${cx - rx} ${t + h * v}A${rx} ${ry} 0 0 0 ${cx + rx} ${t + h * v}`).join("")} /> : null}
+      <path d={`M${cx - rx} ${t}V${b}A${rx} ${ry} 0 0 0 ${cx + rx} ${b}V${t}`} />
       <ellipse cx={cx} cy={t} rx={rx} ry={ry} fill={W} />
       <ellipse cx={cx} cy={t} rx={rx * 0.72} ry={ry * 0.72} fill="none" />
       <ellipse cx={cx} cy={t} rx={rx * 0.42} ry={ry * 0.42} fill={core} />
@@ -121,13 +148,19 @@ function Carton({ id }: { id: number }) {
       <g {...k(`carton${id}-open`)}>
         <path d={poly([...L.a, ch], [...L.d, ch], [-cx - 20, cy, ch + 15], [-cx - 20, -cy, ch + 15])} fill={W} />
         <path d={poly([...L.a, ch], [...L.b, ch], [cx, -cy - 20, ch + 15], [-cx, -cy - 20, ch + 15])} fill={W} />
-        <path d={poly([...L.a, 0], [...L.b, 0], [...L.c, 0], [...L.d, 0])} fill="#d89300" />
-        <path d={poly([...L.a, 0], [...L.d, 0], [...L.d, ch], [...L.a, ch])} fill={AMBER} />
-        <path d={poly([...L.a, 0], [...L.b, 0], [...L.b, ch], [...L.a, ch])} fill={SUN} />
+        <g stroke="none">
+          <path d={poly([...L.a, 0], [...L.b, 0], [...L.c, 0], [...L.d, 0])} fill="#d89300" />
+          <path d={poly([...L.a, 0], [...L.d, 0], [...L.d, ch], [...L.a, ch])} fill={AMBER} />
+          <path d={poly([...L.a, 0], [...L.b, 0], [...L.b, ch], [...L.a, ch])} fill={SUN} />
+        </g>
+        <path d={line([...L.d, 0], [...L.a, 0], [...L.b, 0]) + line([...L.a, 0], [...L.a, ch]) + line([...L.d, ch], [...L.a, ch], [...L.b, ch])} />
         <g {...k(`carton${id}-bag`)}><Bag id={`carton${id}-bag`} /></g>
       </g>
-      <path d={poly([...L.d, 0], [...L.c, 0], [...L.c, ch], [...L.d, ch])} fill={SHADE} />
-      <path d={poly([...L.b, 0], [...L.c, 0], [...L.c, ch], [...L.b, ch])} fill={W} />
+      <g stroke="none">
+        <path d={poly([...L.d, 0], [...L.c, 0], [...L.c, ch], [...L.d, ch])} fill={SHADE} />
+        <path d={poly([...L.b, 0], [...L.c, 0], [...L.c, ch], [...L.b, ch])} fill={W} />
+      </g>
+      <path d={line([...L.d, ch], [...L.d, 0], [...L.c, 0], [...L.b, 0], [...L.b, ch]) + line([...L.c, 0], [...L.c, ch])} />
       <path d="M8 12H30V28H8ZM12 17H26M12 21H20" transform={onLeft(-cx, cy, ch)} fill={W} />
       <g {...k(`carton${id}-open`)}>
         <path d={poly([...L.b, ch], [...L.c, ch], [cx + 20, cy, ch - 6], [cx + 20, -cy, ch - 6])} fill={W} />
@@ -135,8 +168,7 @@ function Carton({ id }: { id: number }) {
       </g>
       <g {...k(`carton${id}-shut`)}>
         <path d={poly([...L.a, ch], [...L.b, ch], [...L.c, ch], [...L.d, ch])} fill={W} />
-        <path d={poly([-cx, -7, ch], [cx, -7, ch], [cx, 7, ch], [-cx, 7, ch])} fill={AMBER} />
-        <path d={poly([cx, -7, ch], [cx, 7, ch], [cx, 7, ch - 16], [cx, -7, ch - 16])} fill={AMBER} />
+        <Tape x0={-cx} x1={cx} y={0} z={ch} w={14} drop={16} fill={AMBER} />
       </g>
     </g>
   );
@@ -148,8 +180,7 @@ function StackedCarton({ x, y, z, tape = AMBER }: { x: number; y: number; z: num
   return (
     <>
       <Box a={[x, y, z]} b={[x + w, y + d, z + h]} l={SHADE} />
-      <path d={poly([x, y + 24, z + h], [x + w, y + 24, z + h], [x + w, y + 36, z + h], [x, y + 36, z + h])} fill={tape} />
-      <path d={poly([x + w, y + 24, z + h], [x + w, y + 36, z + h], [x + w, y + 36, z + h - 14], [x + w, y + 24, z + h - 14])} fill={tape} />
+      <Tape x0={x} x1={x + w} y={y + 30} z={z + h} w={12} drop={14} fill={tape} />
       <path d="M8 11H28V26H8ZM12 16H24M12 20H19" transform={onLeft(x, y + d, z + h)} fill={W} />
     </>
   );
@@ -235,7 +266,7 @@ function Former() {
         <path d="M84 12H112M84 17H112" />
       </g>
       <g transform={onRight(66, y1, top)}>
-        <path d="M0 108H113V150H0Z" fill={GREEN} />
+        <path d="M0 108H113V150H0Z" fill={GREEN} stroke="none" /><path d="M0 108H113" />
         <text x="11" y="136" fill={W} stroke="none" fontSize="21" fontWeight="700" letterSpacing="-0.4">FASTIK</text>
         <rect x="12" y="20" width="50" height="60" rx="6" fill={BELT} />
         <path d="M20 70L50 34M31 72L56 42" stroke={W} strokeWidth="4" />
@@ -253,7 +284,7 @@ function Erector() {
     <>
       <Box a={[-218, -66, 0]} b={[-95, 66, 138]} />
       <g transform={onLeft(-218, 66, 138)}>
-        <path d="M0 0H123V18H0Z" fill={AMBER} />
+        <path d="M0 0H123V18H0Z" fill={AMBER} stroke="none" /><path d="M0 18H123" />
         <rect x="18" y="36" width="52" height="46" rx="5" fill={BELT} />
         <path d="M26 74L54 44" stroke={W} strokeWidth="4" />
         <path d="M86 44H108M86 52H108M86 60H108" />
@@ -283,7 +314,7 @@ function GatePost() {
         <g transform="translate(27 30)" stroke="none" fill={AMBER}>
           {bars.map((i) => <rect key={i} x={2 + i * 11} width="8" {...k(`bar${i}`)} />)}
         </g>
-        <path d="M0 150H98V166H0ZM0 178H98V194H0Z" fill={AMBER} />
+        <path d="M0 150H98V166H0ZM0 178H98V194H0Z" fill={AMBER} stroke="none" /><path d="M0 150H98M0 166H98M0 178H98M0 194H98" />
         <circle cx="49" cy="112" r="7" fill={W} />
         <circle cx="49" cy="112" r="4.500" fill={AMBER} stroke="none" {...k("lampTape")} />
       </g>
@@ -352,7 +383,7 @@ export function PackagingLine({ className }: { className?: string }) {
       <svg
         viewBox="0 0 1600 720"
         preserveAspectRatio="xMaxYMax meet"
-        className="absolute right-0 bottom-0 aspect-[20/9] h-full max-w-none xl:aspect-auto xl:w-full"
+        className="supersample absolute right-0 bottom-0 aspect-[20/9] h-full max-w-none xl:aspect-auto xl:w-full"
         role="img"
         aria-label="An automated packaging line: a film roll is printed in four inks, formed into pouches, packed into cartons by a robot arm and taped shut"
       >
@@ -368,7 +399,7 @@ export function PackagingLine({ className }: { className?: string }) {
           <clipPath id="hl-belt-b"><path d={poly([-95, -46, 56], [760, -46, 56], [760, 46, 56], [-95, 46, 56])} /></clipPath>
         </defs>
 
-        <g stroke={INK} strokeWidth="1.300" strokeLinejoin="round" fill="none">
+        <g stroke={INK} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" shapeRendering="geometricPrecision" fill="none">
           {/* Cart lane */}
           <path d={`M${at(90, 560)}L${at(90, 170)}L${at(212, 170)}L${at(212, 560)}`} strokeDasharray="7 7" strokeOpacity=".4" />
 
@@ -384,7 +415,8 @@ export function PackagingLine({ className }: { className?: string }) {
           <Box a={[-95, -56, 0]} b={[760, 56, 56]} />
           <path d={poly([-95, -46, 56], [760, -46, 56], [760, 46, 56], [-95, 46, 56])} fill={BELT} />
           <g clipPath="url(#hl-belt-b)"><path {...k("beltB")} d={ticks(-250, 760, 50, (x) => [[x, -46, 56], [x, 46, 56]])} strokeOpacity=".35" /></g>
-          <path d={poly([326, 56, 22], [760, 56, 22], [760, 56, 34], [326, 56, 34])} fill={AMBER} />
+          <path d={poly([326, 56, 22], [760, 56, 22], [760, 56, 34], [326, 56, 34])} fill={AMBER} stroke="none" />
+          <path d={line([326, 56, 22], [760, 56, 22]) + line([326, 56, 34], [760, 56, 34])} />
 
           <g clipPath="url(#hl-mouth)">
             {Array.from({ length: CARTONS }, (_, i) => <Carton key={i} id={i} />)}
@@ -396,7 +428,7 @@ export function PackagingLine({ className }: { className?: string }) {
           <Box a={[-56, 62, 0]} b={[56, 712, 56]} />
           <path d={poly([-46, 64, 56], [46, 64, 56], [46, 250, 56], [-46, 250, 56])} fill={BELT} />
           <g clipPath="url(#hl-belt-a)"><path {...k("beltA")} d={ticks(50, 350, 25, (y) => [[-46, y, 56], [46, y, 56]])} strokeOpacity=".35" /></g>
-          <path d={poly([56, 62, 22], [56, 712, 22], [56, 712, 34], [56, 62, 34])} fill={GREEN} />
+          <path d={poly([56, 62, 22], [56, 712, 22], [56, 712, 34], [56, 62, 34])} fill={GREEN} stroke="none" />
           {Array.from({ length: BAGS }, (_, i) => (
             <g key={i} {...k(`bag${BAGS - 1 - i}`)}><Bag id={`bag${BAGS - 1 - i}`} /></g>
           ))}

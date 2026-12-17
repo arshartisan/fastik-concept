@@ -8,7 +8,7 @@ import { LINKS, PAGES, SOLUTION_GROUPS } from "@/lib/site";
 import { cx } from "@/utils/cx";
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-ink-amber focus-visible:ring-inset";
-const gutter = "px-[max(clamp(1.25rem,4vw,4rem),50vw-41rem)]";
+const gutter = "px-(--gutter)";
 const item = `relative flex h-16 cursor-pointer items-center gap-1 px-3.5 text-body-medium transition-colors duration-200 xl:px-4 ${ring}`;
 
 /** Amber rule under the open menu or the section being read. */
@@ -157,7 +157,7 @@ export function SiteHeader() {
       >
         <div className="max-h-[calc(100svh-4rem)] overflow-hidden">
           <div className="grid grid-cols-[minmax(0,3fr)_minmax(18rem,1fr)] border-b border-separator-border">
-            <div className="grid grid-cols-3 ps-[max(clamp(1.25rem,4vw,4rem),50vw-41rem)]">
+            <div className="grid grid-cols-3 ps-(--gutter)">
               {SOLUTION_GROUPS.map((g) => (
                 <div key={g.title} className="border-separator-border py-8 pe-8 not-first:border-s not-first:ps-8">
                   <div className="relative h-36 overflow-hidden rounded-xl">
@@ -177,7 +177,7 @@ export function SiteHeader() {
                 </div>
               ))}
             </div>
-            <div className="flex flex-col justify-between gap-8 bg-ink-amber p-8 pe-[max(clamp(1.25rem,4vw,4rem),50vw-41rem)] text-ink-black">
+            <div className="flex flex-col justify-between gap-8 bg-ink-amber p-8 pe-(--gutter) text-ink-black">
               <p className="text-subsection">Talk to a Fastik packaging engineer. Get samples.</p>
               <GlowButton href={LINKS.contact} tone="black" onClick={close} className="self-start">Request samples</GlowButton>
             </div>

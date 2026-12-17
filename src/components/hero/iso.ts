@@ -12,6 +12,8 @@ export const at = (x: number, y: number, z = 0): [number, number] => {
   return [r1(ORIGIN.x + a), r1(ORIGIN.y + b)];
 };
 export const poly = (...p: V3[]) => `M${p.map((v) => at(...v).join(" ")).join("L")}Z`;
+/** Open line through the points, for edges that must be drawn once only. */
+export const line = (...p: V3[]) => `M${p.map((v) => at(...v).join(" ")).join("L")}`;
 export const move = (x: number, y: number, z = 0) => `translate(${shift(x, y, z).join(" ")})`;
 
 /** Matrices that lay flat artwork on a plane, its top left corner at the given point. */

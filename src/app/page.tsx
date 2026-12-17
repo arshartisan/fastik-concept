@@ -91,7 +91,7 @@ export default function Home() {
         {/* Hero: the promise, over the line that makes it */}
         <section className="relative overflow-hidden bg-ink-white xl:h-[min(calc(100svh-4rem),47vw,44rem)] xl:min-h-[34rem]">
           <div className="relative z-10 wrap-page pt-[clamp(2rem,3vw,3.5rem)] xl:pointer-events-none xl:max-2xl:pt-6">
-            <h1 className="max-w-[17ch] text-hero text-text-primary xl:text-[clamp(3rem,3.6vw,4rem)]">
+            <h1 className="max-w-[17ch] text-hero text-text-primary xl:text-[clamp(2.75rem,3.4vw,4rem)]">
               <WordReveal text="Flexible packaging designed for performance" />
             </h1>
             <p className="mt-6 max-w-[54ch] text-lead text-text-secondary xl:max-w-[50ch] xl:max-2xl:mt-4">

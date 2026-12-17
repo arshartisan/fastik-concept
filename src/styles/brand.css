@@ -15,6 +15,9 @@
 
   --color-text-secondary: #5f5f5a;
 
+  /* Side margin of every section. Content tops out at 80rem. */
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+
   --ink-white: #f7f6f2;
   --ink-amber: #f5a800;
   --ink-green: #1c5a45;
@@ -40,14 +43,14 @@
 }
 
 @utility text-hero {
-  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem);
+  font-size: clamp(2.25rem, 1.5rem + 2.2vw, 4rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   font-weight: 600;
   font-stretch: 110%;
 }
 @utility text-section {
-  font-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.75rem);
+  font-size: clamp(1.75rem, 1.15rem + 1.35vw, 2.75rem);
   line-height: 1.04;
   letter-spacing: -0.03em;
   font-weight: 600;
@@ -75,12 +78,16 @@
 }
 @utility wrap-page {
   width: 100%;
-  max-width: 90rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
+  padding-inline: var(--gutter);
 }
 @utility section-y {
   padding-block: clamp(4rem, 6vw, 6.5rem);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: max(8vw, (100vw - 80rem) / 2);
+  }
 }
 
 html {
@@ -116,5 +123,17 @@ html::-webkit-scrollbar-thumb:active {
   html {
     scrollbar-width: thin;
     scrollbar-color: var(--ink-black) var(--ink-white);
+  }
+}
+
+/* Standard-density desktop screens show steps on the hero's long diagonals, so the
+   scene is rasterised at twice its size and scaled down. Dense screens don't need it. */
+@media (min-width: 80rem) and (max-resolution: 1.49dppx) {
+  svg.supersample {
+    width: 200%;
+    height: 200%;
+    transform: scale(0.5);
+    transform-origin: 100% 100%;
+    will-change: transform;
   }
 }

@@ -5,7 +5,7 @@ import { inkTile, type InkId } from "@/components/press/press-art";
 import { WORDMARK } from "./wordmark";
 
 const { width: W, height: H, d } = WORDMARK;
-const R = H * 0.95;
+const R = H * 0.52;
 // inkTile gives a CSS url("…"); SVG wants the bare data URI.
 const href = (id: InkId) => inkTile(id).slice(5, -2);
 const TILE = H * 1.02;
@@ -34,7 +34,7 @@ export function SpotlightWordmark() {
       const ease = target ? 0.16 : 0.035;
       pos.x += (to.x - pos.x) * ease;
       pos.y += (to.y - pos.y) * ease;
-      pos.r += ((target ? 1.25 : 1) - pos.r) * 0.08;
+      pos.r += ((target ? 1.12 : 1) - pos.r) * 0.08;
       paint();
       raf = requestAnimationFrame(tick);
     };

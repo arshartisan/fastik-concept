@@ -19,7 +19,7 @@ const INDUSTRIES = [
 export function IndustryPanels() {
   const [active, setActive] = useState(0);
   return (
-    <ul className="flex snap-x snap-mandatory scroll-px-[clamp(1.25rem,4vw,4rem)] gap-3 overflow-x-auto px-[clamp(1.25rem,4vw,4rem)] pb-4 [scrollbar-width:none] lg:mx-auto lg:h-[min(60svh,30rem)] lg:max-w-[90rem] lg:overflow-visible lg:pb-0">
+    <ul className="flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto px-(--gutter) pb-4 [scrollbar-width:none] lg:h-[min(60svh,30rem)] lg:overflow-visible lg:pb-0">
       {INDUSTRIES.map((it, i) => {
         const on = i === active;
         return (
