@@ -22,9 +22,9 @@ export function useViewProgress(ref: RefObject<HTMLElement | null>, onProgress: 
     if (!el) return;
 
     let frame = 0;
+    let parent: HTMLElement | null = null;
     const update = () => {
       frame = 0;
-      const parent = scrollParent(el);
       const port = parent ? parent.getBoundingClientRect() : { top: 0, height: window.innerHeight };
       const rect = el.getBoundingClientRect();
       const p = (port.top + port.height - rect.top) / (port.height + rect.height);
@@ -36,6 +36,7 @@ export function useViewProgress(ref: RefObject<HTMLElement | null>, onProgress: 
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
+        parent = scrollParent(el);
         // capture: true also catches scrolls of nested containers
         window.addEventListener("scroll", onScroll, { passive: true, capture: true });
         window.addEventListener("resize", onScroll);

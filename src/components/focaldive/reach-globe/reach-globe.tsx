@@ -48,6 +48,7 @@ const toVec = (p: GlobePin): Vec3 => {
 export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; active: number; className?: string }) {
   const reduce = useReducedMotion() ?? false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dotsRef = useRef<HTMLCanvasElement>(null);
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
   const activeRef = useRef(active);
   const kickRef = useRef<() => void>(() => {});
@@ -60,7 +61,9 @@ export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; acti
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const dots = dotsRef.current;
+    const dctx = dots?.getContext("2d");
+    if (!canvas || !ctx || !dots || !dctx) return;
     const tint = (a: number) => `rgba(${AMBER}, ${a})`;
     const sinV = Math.sin(VIEW_LAT);
     const cosV = Math.cos(VIEW_LAT);
@@ -87,6 +90,8 @@ export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; acti
     let gy = 0;
     let pts = new Float32Array(0);
     let rot = targetRot(0) + (reduce ? 0 : 0.6);
+    let drawnRot = Infinity;
+    const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
     let raf = 0;
     let last = 0;
     let seen = false;
@@ -95,9 +100,12 @@ export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; acti
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const c of [ctx, dctx]) {
+        c.canvas.width = Math.round(W * dpr);
+        c.canvas.height = Math.round(H * dpr);
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      drawnRot = Infinity;
       rad = Math.min(W, H) * 0.46;
       gx = W / 2;
       gy = H / 2;
@@ -110,39 +118,53 @@ export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; acti
       return [gx + x * rad, gy - (y0 * cosV - zr * sinV) * rad, y0 * sinV + zr * cosV];
     };
 
-    const draw = (now: number) => {
-      if (!rad) return;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#151514";
-      ctx.strokeStyle = "rgba(255,255,255,0.16)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(gx, gy, rad, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    // Thousands of dots, but they creep: they keep their own canvas, redrawn only
+    // once the globe has turned about a third of a pixel.
+    const drawDots = () => {
+      drawnRot = rot;
+      dctx.clearRect(0, 0, W, H);
+      dctx.fillStyle = "#151514";
+      dctx.strokeStyle = "rgba(255,255,255,0.16)";
+      dctx.lineWidth = 1;
+      dctx.beginPath();
+      dctx.arc(gx, gy, rad, 0, Math.PI * 2);
+      dctx.fill();
+      dctx.stroke();
 
       const ca = Math.cos(rot);
       const sa = Math.sin(rot);
-      const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      buckets.forEach((b) => { b.length = 0; });
+      dctx.fillStyle = "rgba(255,255,255,0.16)";
       for (let i = 0; i < pts.length; i += 4) {
-        const [X, Y, z] = project(pts[i], pts[i + 1], pts[i + 2], ca, sa);
+        const y0 = pts[i + 1];
+        const zr = pts[i + 2] * ca - pts[i] * sa;
+        const z = y0 * sinV + zr * cosV;
         if (z < 0.03) continue;
+        const X = gx + (pts[i] * ca + pts[i + 2] * sa) * rad;
+        const Y = gy - (y0 * cosV - zr * sinV) * rad;
         if (pts[i + 3]) buckets[Math.min(BUCKETS - 1, Math.floor(z * BUCKETS))].push(X, Y);
-        else if (z > 0.2) ctx.fillRect(X, Y, 1, 1);
+        else if (z > 0.2) dctx.fillRect(X, Y, 1, 1);
       }
       const dot = Math.max(1, rad / 235);
       buckets.forEach((b, k) => {
         const facing = (k + 0.5) / BUCKETS;
         const s = dot * (0.5 + 0.6 * facing);
-        ctx.fillStyle = `rgba(236,236,230,${0.08 + 0.6 * facing})`;
-        ctx.beginPath();
+        dctx.fillStyle = `rgba(236,236,230,${0.08 + 0.6 * facing})`;
+        dctx.beginPath();
         for (let i = 0; i < b.length; i += 2) {
-          ctx.moveTo(b[i] + s, b[i + 1]);
-          ctx.arc(b[i], b[i + 1], s, 0, Math.PI * 2);
+          dctx.moveTo(b[i] + s, b[i + 1]);
+          dctx.arc(b[i], b[i + 1], s, 0, Math.PI * 2);
         }
-        ctx.fill();
+        dctx.fill();
       });
+    };
+
+    const draw = (now: number) => {
+      if (!rad) return;
+      if (Math.abs(rot - drawnRot) * rad > 0.35) drawDots();
+      ctx.clearRect(0, 0, W, H);
+      const ca = Math.cos(rot);
+      const sa = Math.sin(rot);
 
       ctx.strokeStyle = tint(0.85);
       ctx.lineWidth = 1.5;
@@ -217,6 +239,7 @@ export function ReachGlobe({ pins, active, className }: { pins: GlobePin[]; acti
 
   return (
     <div className={cx("relative", className)}>
+      <canvas ref={dotsRef} aria-hidden className="absolute inset-0 size-full" />
       <canvas ref={canvasRef} className="absolute inset-0 size-full" role="img" aria-label={`Globe showing Fastik facilities in ${pins.map((p) => p.label).join(", ")}`} />
       {pins.map((p, i) => (
         <span

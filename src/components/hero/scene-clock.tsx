@@ -21,9 +21,17 @@ export function SceneClock({ className, children }: { className?: string; childr
     let prev = 0;
     let raf = 0;
     let seen = false;
+    let pace = 16; // running average frame time, ms
+    let frames = 0;
 
     const tick = (now: number) => {
-      t += Math.min(0.05, (now - prev) / 1000);
+      const dt = now - prev;
+      t += Math.min(0.05, dt / 1000);
+      // Too slow for this machine once settled: give up the double-size rendering.
+      if (++frames > 60 && dt < 250) {
+        pace += (dt - pace) * 0.03;
+        if (pace > 24) el.setAttribute("data-lite", "");
+      }
       prev = now;
       for (const [k, attrs] of Object.entries(pose(t))) {
         for (const [a, v] of Object.entries(attrs)) {
@@ -40,6 +48,8 @@ export function SceneClock({ className, children }: { className?: string; childr
       cancelAnimationFrame(raf);
       if (!seen || still.matches) return;
       prev = performance.now();
+      frames = 0;
+      pace = 16;
       raf = requestAnimationFrame(tick);
     };
     const io = new IntersectionObserver(([e]) => {

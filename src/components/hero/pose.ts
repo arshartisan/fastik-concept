@@ -41,7 +41,8 @@ function grip(p: number): V3 {
 export const SHOULDER = at(0, -122, 104);
 const LINK = 112;
 
-const show = (on: boolean) => ({ opacity: on ? 1 : 0 });
+// display, not opacity: a transparent group is still painted every frame.
+const show = (on: boolean) => ({ display: on ? "inline" : "none" });
 
 export function pose(t: number): Record<string, Attrs> {
   const out: Record<string, Attrs> = {};

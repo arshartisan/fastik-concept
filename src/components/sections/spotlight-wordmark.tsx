@@ -27,16 +27,20 @@ export function SpotlightWordmark() {
     const pos = { x: W * 0.3, y: H * 0.5, r: 1 };
     let target: { x: number; y: number } | null = null;
     let raf = 0;
+    let skip = false;
 
     const paint = () => lights.forEach((l) => l.setAttribute("transform", `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${pos.r.toFixed(3)})`));
     const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      // The idle sweep is slow and soft: half the frames look the same.
+      skip = !skip && !target;
+      if (skip) return;
       const to = target ?? { x: W * (0.5 - 0.42 * Math.cos(t / 3200)), y: H * (0.5 + 0.12 * Math.sin(t / 1700)) };
-      const ease = target ? 0.16 : 0.035;
+      const ease = target ? 0.16 : 0.07;
       pos.x += (to.x - pos.x) * ease;
       pos.y += (to.y - pos.y) * ease;
       pos.r += ((target ? 1.12 : 1) - pos.r) * 0.08;
       paint();
-      raf = requestAnimationFrame(tick);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;

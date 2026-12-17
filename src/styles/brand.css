@@ -129,7 +129,7 @@ html::-webkit-scrollbar-thumb:active {
 /* Standard-density desktop screens show steps on the hero's long diagonals, so the
    scene is rasterised at twice its size and scaled down. Dense screens don't need it. */
 @media (min-width: 80rem) and (max-resolution: 1.49dppx) {
-  svg.supersample {
+  :not([data-lite]) > svg.supersample {
     width: 200%;
     height: 200%;
     transform: scale(0.5);
