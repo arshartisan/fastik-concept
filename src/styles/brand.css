@@ -1,0 +1,120 @@
+/* Fastik brand layer. Sits on top of BoardUI's tokens: re-tints the accent ramp
+ * to Fastik amber, adds the press inks and the fluid marketing type styles. */
+:root {
+  --color-accent-50: #fff8e6;
+  --color-accent-100: #ffefc7;
+  --color-accent-200: #ffdf8a;
+  --color-accent-300: #ffcd4d;
+  --color-accent-400: #fbb81f;
+  --color-accent-500: #f5a800;
+  --color-accent-600: #d99200;
+  --color-accent-700: #a06400;
+  --color-accent-800: #7a4d00;
+  --color-accent-900: #593803;
+  --color-accent-950: #342000;
+
+  --color-text-secondary: #5f5f5a;
+
+  --ink-white: #f7f6f2;
+  --ink-amber: #f5a800;
+  --ink-green: #1c5a45;
+  --ink-black: #141412;
+}
+
+.dark {
+  --color-background-full: #0e0e0d;
+  --color-background-primary-default: #191918;
+  --color-background-primary-hover: #242422;
+  --color-text-secondary: #a8a8a3;
+  --color-text-tertiary: #85857f;
+  --color-border-button-default: #2c2c2a;
+  --color-border-button-hover: #454541;
+  --color-separator-border: #2c2c2a;
+}
+
+@theme inline {
+  --color-ink-white: var(--ink-white);
+  --color-ink-amber: var(--ink-amber);
+  --color-ink-green: var(--ink-green);
+  --color-ink-black: var(--ink-black);
+}
+
+@utility text-hero {
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-stretch: 110%;
+}
+@utility text-section {
+  font-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-stretch: 108%;
+}
+@utility text-subsection {
+  font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-stretch: 105%;
+}
+@utility text-lead {
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  line-height: 1.5;
+  letter-spacing: -0.008em;
+  font-weight: 400;
+}
+@utility text-stat {
+  font-size: clamp(2.25rem, 1.7rem + 1.5vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-stretch: 112%;
+}
+@utility wrap-page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+@utility section-y {
+  padding-block: clamp(4rem, 6vw, 6.5rem);
+}
+
+html {
+  scroll-padding-top: 4rem;
+}
+::selection {
+  background: var(--ink-amber);
+  color: var(--ink-black);
+}
+
+/* Page scrollbar: a press-black pill that inks up amber under the pointer. */
+html::-webkit-scrollbar {
+  width: 14px;
+}
+html::-webkit-scrollbar-track {
+  background: var(--ink-white);
+}
+html::-webkit-scrollbar-thumb {
+  min-height: 64px;
+  border: 4px solid var(--ink-white);
+  border-radius: 999px;
+  background: var(--ink-black);
+}
+html::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+  background: var(--ink-amber);
+}
+html::-webkit-scrollbar-thumb:active {
+  background: var(--color-accent-600);
+}
+/* Firefox has no pseudo-elements for this. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-black) var(--ink-white);
+  }
+}

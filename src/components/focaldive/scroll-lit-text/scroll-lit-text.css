@@ -1,0 +1,27 @@
+/* Scroll-lit paragraph: each word brightens in turn as the paragraph crosses
+ * the viewport. useViewProgress writes --scroll-lit-text-p (0..1, `cover` range)
+ * on the paragraph; word i lights over the stretch
+ * [18% + i/n * 36%, 24% + i/n * 36%], exactly like the original CSS view timeline.
+ * Every word is fully lit by the time the paragraph reaches mid-screen. */
+.scroll-lit-text {
+  --scroll-lit-text-unlit: 0.3;
+  --scroll-lit-text-p: 1;
+}
+
+.dark .scroll-lit-text {
+  --scroll-lit-text-unlit: 0.5;
+}
+
+.scroll-lit-text__word {
+  --scroll-lit-text-start: calc(0.18 + var(--i) / var(--n) * 0.36);
+  opacity: calc(
+    var(--scroll-lit-text-unlit) + (1 - var(--scroll-lit-text-unlit)) *
+      clamp(0, (var(--scroll-lit-text-p) - var(--scroll-lit-text-start)) / 0.06, 1)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-lit-text__word {
+    opacity: 1;
+  }
+}

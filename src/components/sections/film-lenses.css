@@ -1,0 +1,60 @@
+.film-lens {
+  position: relative;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+/* Glass: light on the upper edge, shade on the lower. */
+.film-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 7px #f7f6f2,
+    inset 0 16px 26px -4px rgb(255 255 255 / 0.5),
+    inset 0 -22px 40px -8px rgb(0 0 0 / 0.4);
+}
+.fl-reg { animation: fl-reg 5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+@keyframes fl-reg { 0%, 12% { transform: translate(var(--dx), var(--dy)); } 55%, 100% { transform: none; } }
+
+/* 25 holes at 0.16s each: the beam steps along a row, then down one. */
+.fl-hole { animation: fl-hole 5s linear infinite both; }
+@keyframes fl-hole { 0% { opacity: 0; } 1%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.fl-laser-x { animation: fl-laser-x 0.8s -4s steps(5) infinite; }
+@keyframes fl-laser-x { to { transform: translateX(320px); } }
+.fl-laser-y { animation: fl-laser-y 5s -4s linear infinite; }
+@keyframes fl-laser-y {
+  0%, 15.99% { transform: none; }
+  16%, 31.99% { transform: translateY(58px); }
+  32%, 47.99% { transform: translateY(116px); }
+  48%, 63.99% { transform: translateY(174px); }
+  64%, 79.99% { transform: translateY(232px); opacity: 1; }
+  80%, 100% { transform: translateY(232px); opacity: 0; }
+}
+
+.fl-bounce { animation: fl-bounce 3.1s infinite; }
+@keyframes fl-bounce {
+  0% { transform: translate(calc(var(--x) * -1), -210px); animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.7); }
+  50% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.3, 0.6, 1); }
+  100% { transform: translate(var(--x), -210px); }
+}
+.fl-travel { animation: fl-travel 9s linear infinite; }
+@keyframes fl-travel { from { transform: translateX(0); } to { transform: translateX(-420px); } }
+.fl-flow { animation: fl-flow 1.6s linear infinite; }
+@keyframes fl-flow { to { stroke-dashoffset: -74; } }
+
+.fl-jaw-top, .fl-jaw-bottom { animation: fl-jaw 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.fl-jaw-top { --open: -64px; }
+.fl-jaw-bottom { --open: 64px; }
+@keyframes fl-jaw { 0%, 20% { transform: translateY(var(--open)); } 45%, 65% { transform: none; } 90%, 100% { transform: translateY(var(--open)); } }
+.fl-heat { animation: fl-heat 3.2s linear infinite; }
+@keyframes fl-heat { 0%, 42% { opacity: 0; } 50%, 66% { opacity: 1; } 95%, 100% { opacity: 0; } }
+
+/* Only the disc in the centre moves, and only on screen. */
+[data-lens-idle] :is(.fl-reg, .fl-hole, .fl-laser-x, .fl-laser-y, .fl-bounce, .fl-travel, .fl-flow, .fl-jaw-top, .fl-jaw-bottom, .fl-heat),
+[data-paused] :is(.fl-reg, .fl-hole, .fl-laser-x, .fl-laser-y, .fl-bounce, .fl-travel, .fl-flow, .fl-jaw-top, .fl-jaw-bottom, .fl-heat) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.fl-reg, .fl-hole, .fl-bounce, .fl-travel, .fl-flow, .fl-jaw-top, .fl-jaw-bottom, .fl-heat) { animation: none; }
+  .fl-laser-x, .fl-laser-y { display: none; }
+}

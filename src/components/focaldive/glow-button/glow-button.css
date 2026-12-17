@@ -1,0 +1,61 @@
+/* After LENS Emerald Glow Button, in Fastik's inks. Layers, back to front: body
+ * gradient, light pooled under a lit bottom rim, a sheen on the top edge, and an
+ * amber bloom that widens on hover. */
+.glow-button {
+  --glow-rim: #fff0c2;
+  --glow-pool: #ffe08a;
+  --glow-bloom: #f5a800;
+  --glow-edge: #c98600;
+  --glow-sheen: rgb(255 255 255 / 0.5);
+  --glow-body: linear-gradient(180deg, #e89c00 0%, #f5a800 52%, #ffbb26 100%);
+
+  isolation: isolate;
+  color: var(--ink-black);
+  background:
+    radial-gradient(110% 80% at 50% 125%, color-mix(in oklab, var(--glow-pool) 85%, transparent) 0%, transparent 62%),
+    var(--glow-body);
+  box-shadow:
+    inset 0 1px 0 0 var(--glow-sheen),
+    inset 0 -1px 0 0 var(--glow-rim),
+    inset 0 -10px 18px -10px color-mix(in oklab, var(--glow-pool) 80%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--glow-edge) 70%, transparent),
+    0 10px 28px -8px color-mix(in oklab, var(--glow-bloom) 60%, transparent),
+    0 2px 6px -2px rgb(0 0 0 / 0.3);
+  transition:
+    scale 150ms ease-out,
+    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Press black, lit from below by the same amber. */
+.glow-button[data-tone="black"] {
+  --glow-rim: #ffc94d;
+  --glow-pool: #f5a800;
+  --glow-edge: #3a2c0c;
+  --glow-sheen: rgb(255 255 255 / 0.16);
+  --glow-body: linear-gradient(180deg, #141412 0%, #1b1a15 55%, #3a2a07 100%);
+  color: #fff;
+}
+.glow-button:focus-visible {
+  outline: 2px solid var(--color-border-focus-ring);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .glow-button:hover {
+    filter: brightness(1.05) saturate(1.05);
+    box-shadow:
+      inset 0 1px 0 0 var(--glow-sheen),
+      inset 0 -1px 0 0 var(--glow-rim),
+      inset 0 -14px 22px -10px color-mix(in oklab, var(--glow-pool) 90%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--glow-edge) 80%, transparent),
+      0 14px 40px -8px color-mix(in oklab, var(--glow-bloom) 85%, transparent),
+      0 2px 6px -2px rgb(0 0 0 / 0.3);
+  }
+}
+.glow-button:active {
+  filter: brightness(0.95);
+  scale: 0.96;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-button { transition: none; }
+  .glow-button:active { scale: none; }
+}
